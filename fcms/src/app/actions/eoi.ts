@@ -9,7 +9,7 @@ const eoiSchema = z.object({
   email: z.string().email('Enter a valid email address'),
   phone: z.string().optional(),
   date_of_birth: z.string().min(1, 'Date of birth is required'),
-  position: z.string().min(1, 'Position is required'),
+  position: z.array(z.string()).min(1, 'Select at least one position').max(3, 'Select up to 3 positions'),
   team_applied: z.enum(['senior_mens', 'u23s', 'u20s', 'womens'], {
     error: 'Select a team',
   }),
@@ -33,7 +33,7 @@ export async function submitEoi(
     email: formData.get('email'),
     phone: formData.get('phone') || undefined,
     date_of_birth: formData.get('date_of_birth'),
-    position: formData.get('position'),
+    position: formData.getAll('position'),
     team_applied: formData.get('team_applied'),
     previous_clubs: formData.get('previous_clubs') || undefined,
     statement: formData.get('statement') || undefined,
@@ -51,7 +51,10 @@ export async function submitEoi(
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.from('prospects').insert(parsed.data)
+  const { error } = await supabase.from('prospects').insert({
+    ...parsed.data,
+    position: parsed.data.position.join(', '),
+  })
 
   if (error) {
     return { success: false, error: 'Something went wrong. Please try again.' }

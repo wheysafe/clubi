@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { submitEoi, type EoiFormState } from '@/app/actions/eoi'
 
 const initialState: EoiFormState = { success: false }
@@ -27,6 +27,8 @@ const POSITIONS = [
   'Striker',
 ]
 
+const MAX_POSITIONS = 3
+
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
   return <p className="mt-1 text-sm text-red-600">{message}</p>
@@ -45,6 +47,17 @@ const inputClass = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm s
 
 export default function EoiForm() {
   const [state, action, pending] = useActionState(submitEoi, initialState)
+  const [selectedPositions, setSelectedPositions] = useState<string[]>([])
+
+  function togglePosition(position: string) {
+    setSelectedPositions((prev) =>
+      prev.includes(position)
+        ? prev.filter((p) => p !== position)
+        : prev.length < MAX_POSITIONS
+        ? [...prev, position]
+        : prev
+    )
+  }
 
   if (state.success) {
     return (
@@ -116,16 +129,46 @@ export default function EoiForm() {
             </select>
             <FieldError message={state.fieldErrors?.team_applied} />
           </div>
-          <div>
-            <Label htmlFor="position" required>Position</Label>
-            <select id="position" name="position" className={inputClass}>
-              <option value="">Select a position...</option>
-              {POSITIONS.map((p) => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
+
+          <div className="sm:col-span-2">
+            <p className="block text-sm font-medium text-gray-700 mb-2">
+              Position(s) <span className="text-red-500">*</span>
+              <span className="ml-2 font-normal text-gray-500">
+                Select up to {MAX_POSITIONS} ({selectedPositions.length}/{MAX_POSITIONS})
+              </span>
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {POSITIONS.map((p) => {
+                const checked = selectedPositions.includes(p)
+                const disabled = !checked && selectedPositions.length >= MAX_POSITIONS
+                return (
+                  <label
+                    key={p}
+                    className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors ${
+                      checked
+                        ? 'border-blue-500 bg-blue-50 text-blue-700'
+                        : disabled
+                        ? 'border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed'
+                        : 'border-gray-300 hover:border-blue-300 hover:bg-blue-50'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      name="position"
+                      value={p}
+                      checked={checked}
+                      disabled={disabled}
+                      onChange={() => togglePosition(p)}
+                      className="accent-blue-600"
+                    />
+                    {p}
+                  </label>
+                )
+              })}
+            </div>
             <FieldError message={state.fieldErrors?.position} />
           </div>
+
           <div className="sm:col-span-2">
             <Label htmlFor="previous_clubs">Previous Clubs</Label>
             <input
