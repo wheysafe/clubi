@@ -9,14 +9,16 @@ const TEAMS = [
   { value: 'senior_mens', label: "Senior Men's" },
   { value: 'u23s', label: 'Under 23s' },
   { value: 'u20s', label: 'Under 20s' },
-  { value: 'womens', label: "Women's" },
+  { value: 'senior_womens', label: "Senior Women's" },
 ]
 
 const POSITIONS = [
   'Goalkeeper',
   'Right Back',
+  'Right Wing Back',
   'Centre Back',
   'Left Back',
+  'Left Wing Back',
   'Defensive Midfielder',
   'Central Midfielder',
   'Attacking Midfielder',
