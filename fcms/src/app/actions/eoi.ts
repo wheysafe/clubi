@@ -54,7 +54,6 @@ export async function submitEoi(
   const { error } = await supabase.from('prospects').insert(parsed.data)
 
   if (error) {
-    console.error('Supabase insert error:', error)
     return { success: false, error: 'Something went wrong. Please try again.' }
   }
 
